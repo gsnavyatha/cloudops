@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import "./App.css";
-
+import DependencyGraph from "./DependencyGraph";
 import {
   BarChart,
   Bar,
@@ -278,8 +278,9 @@ const COLORS = ["#22c55e", "#ef4444"];
     </PieChart>
   </ResponsiveContainer>
 </div>
+      <DependencyGraph />
       <div className="table-container">
-  <h2>Service Monitoring</h2>
+          <h2>Service Monitoring</h2>
 
   <table className="service-table">
     <thead>

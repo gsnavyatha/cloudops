@@ -65,7 +65,8 @@ def analyze_dependencies(services):
             "dependency_status": (
                 "affected" if failed else "normal"
             ),
-            "failed_dependencies": sorted(failed)
+            "failed_dependencies": sorted(failed),
+            "dependencies": dependencies.get(service["id"], [])
         })
 
     return results
