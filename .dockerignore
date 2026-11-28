@@ -1,0 +1,11 @@
+.venv/
+.git/
+.env
+.env.*
+**/__pycache__/
+**/.DS_Store
+.spyproject/
+.pytest_cache/
+.coverage
+htmlcov/
+**/node_modules/

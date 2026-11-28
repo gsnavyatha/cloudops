@@ -1,0 +1,105 @@
+x-microservice: &microservice
+  build:
+    context: .
+    dockerfile: microservices/Dockerfile
+  image: cloudops-microservices
+  command: python -m uvicorn generic_service:app --host 0.0.0.0 --port 8000
+
+services:
+  database:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: cloudops
+      POSTGRES_USER: cloudops
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cloudops -d cloudops"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://127.0.0.1:8080
+    ports:
+      - "127.0.0.1:3000:80"
+    depends_on:
+      - backend
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    ports:
+      - "127.0.0.1:8080:8000"
+    environment:
+      DATABASE_URL: "host=database port=5432 dbname=cloudops user=cloudops password=${POSTGRES_PASSWORD}"
+      SERVICE_1_URL: http://payment:8000/health
+      SERVICE_2_URL: http://auth:8000/health
+      SERVICE_3_URL: http://order:8000/health
+      SERVICE_4_URL: http://inventory:8000/health
+      SERVICE_5_URL: http://shipping:8000/health
+      SERVICE_6_URL: http://notification:8000/health
+      SERVICE_7_URL: http://user:8000/health
+      SERVICE_8_URL: http://analytics:8000/health
+      SERVICE_9_URL: http://product:8000/health
+      SERVICE_10_URL: http://gateway:8000/health
+    depends_on:
+      database:
+        condition: service_healthy
+
+  payment:
+    <<: *microservice
+    environment:
+      SERVICE_NAME: Payment Service
+
+  auth:
+    <<: *microservice
+    environment:
+      SERVICE_NAME: Authentication Service
+
+  order:
+    <<: *microservice
+    environment:
+      SERVICE_NAME: Order Service
+
+  inventory:
+    <<: *microservice
+    environment:
+      SERVICE_NAME: Inventory Service
+
+  shipping:
+    <<: *microservice
+    environment:
+      SERVICE_NAME: Shipping Service
+
+  notification:
+    <<: *microservice
+    environment:
+      SERVICE_NAME: Notification Service
+
+  user:
+    <<: *microservice
+    environment:
+      SERVICE_NAME: User Service
+
+  analytics:
+    <<: *microservice
+    environment:
+      SERVICE_NAME: Analytics Service
+
+  product:
+    <<: *microservice
+    environment:
+      SERVICE_NAME: Product Service
+
+  gateway:
+    <<: *microservice
+    environment:
+      SERVICE_NAME: API Gateway
+
+volumes:
+  postgres_data:

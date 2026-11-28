@@ -231,3 +231,11 @@ __pycache__/
 .pytest_cache/
 .coverage
 htmlcov/
+
+# Frontend
+node_modules/
+dist/
+
+# Environment variables
+.env.*
+!.env.example

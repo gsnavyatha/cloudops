@@ -15,6 +15,7 @@ import {
   LineChart,
   Line,
 } from "recharts";
+const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 interface Service {
   id: number;
   name: string;
@@ -46,8 +47,8 @@ function App() {
     async function fetchServices() {
       try {
         const response = await fetch(
-          "http://127.0.0.1:8000/services"
-        );
+  		`${API_URL}/services`
+	);
 
         if (!response.ok) {
           throw new Error("Request failed");
@@ -71,7 +72,7 @@ function App() {
   async function fetchLatencyHistory() {
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/latency-history"
+  	`${API_URL}/latency-history`
       );
 
       if (!response.ok) {
@@ -95,7 +96,7 @@ useEffect(() => {
   async function fetchIncidents() {
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/incidents"
+  	`${API_URL}/incidents`
       );
 
       if (!response.ok) {
@@ -231,8 +232,10 @@ const COLORS = ["#22c55e", "#ef4444"];
 
       <Tooltip
         labelFormatter={(time) =>
-          new Date(time).toLocaleTimeString()
-        }
+  	   typeof time === "string" || typeof time === "number"
+    		? new Date(time).toLocaleTimeString()
+    		: ""
+	}
         contentStyle={{
           backgroundColor: "#1e293b",
           border: "1px solid #334155",
