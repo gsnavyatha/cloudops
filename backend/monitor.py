@@ -10,6 +10,8 @@ import httpx
 import time
 from services import services
 import asyncio
+from database import save_health_check, update_incident
+import psycopg
 
 def check_service(service):
     start_time = time.perf_counter()
@@ -39,10 +41,22 @@ def check_all_services():
         check_service(service)
 
     return services
+
+
+def record_health_checks():
+    for service in check_all_services():
+        try:
+            save_health_check(service)
+            update_incident(service)
+
+        except psycopg.Error as error:
+            print("Database error:", error)
+
+
 async def monitor_services():
     while True:
-        await asyncio.to_thread(check_all_services)
-        print("Health check completed")
+        await asyncio.to_thread(record_health_checks)
+        print("Health checks recorded")
         await asyncio.sleep(10)
 
 if __name__ == "__main__":
