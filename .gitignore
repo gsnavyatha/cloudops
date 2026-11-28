@@ -228,3 +228,6 @@ __pycache__/
 *.pyc
 .env
 .spyproject/
+.pytest_cache/
+.coverage
+htmlcov/
