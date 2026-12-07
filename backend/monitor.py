@@ -20,7 +20,11 @@ def check_service(service):
         response = httpx.get(service["url"], timeout=5)
 
         if response.status_code == 200:
-            service["status"] = response.json()["status"]
+            payload = response.json()
+            status = payload.get("status") if isinstance(payload, dict) else None
+            service["status"] = (
+                status if status in ("healthy", "unhealthy") else "unhealthy"
+            )
         else:
             service["status"] = "unhealthy"
 
