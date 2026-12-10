@@ -72,7 +72,7 @@ if __name__ == "__main__":
     with get_connection() as conn:
         print("PostgreSQL connection successful!")
 def get_latency_history():
-    with psycopg.connect(DATABASE_URL) as conn:
+    with get_connection() as conn:
         with conn.cursor() as cursor:
             cursor.execute("""
                 SELECT
