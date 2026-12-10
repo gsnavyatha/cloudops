@@ -20,11 +20,12 @@ from database import get_latency_history, get_incidents
 async def lifespan(app: FastAPI):
     task = asyncio.create_task(monitor_services())
 
-    yield
-
-    task.cancel()
-    with suppress(asyncio.CancelledError):
-        await task
+    try:
+        yield
+    finally:
+        task.cancel()
+        with suppress(asyncio.CancelledError):
+            await task
 
 app = FastAPI(lifespan=lifespan)
 
