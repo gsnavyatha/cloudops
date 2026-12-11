@@ -20,7 +20,10 @@ dependencies = {
 }
 
 
-def find_failed_dependencies(service_id, service_map, visited):
+def find_failed_dependencies(service_id, service_map, visited, root_id=None):
+    if root_id is None:
+        root_id = service_id
+
     if service_id in visited:
         return set()
 
@@ -33,12 +36,12 @@ def find_failed_dependencies(service_id, service_map, visited):
         if dependency is None:
             continue
 
-        if dependency["status"] == "unhealthy":
+        if dependency_id != root_id and dependency["status"] == "unhealthy":
             failed.add(dependency["name"])
 
         failed.update(
             find_failed_dependencies(
-                dependency_id, service_map, visited
+                dependency_id, service_map, visited, root_id
             )
         )
 
